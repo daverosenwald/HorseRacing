@@ -18,7 +18,7 @@ import type { DatePrefs, Personality, ScoredIdea } from "@/lib/types";
 const STEPS = [
   "Where & practice",
   "Vibe",
-  "Time & spend",
+  "Time & budget",
   "Stage",
   "Matches",
 ] as const;
@@ -92,12 +92,12 @@ export function PlannerWizard() {
   return (
     <div className="mx-auto w-full max-w-3xl">
       <div className="mb-8">
-        <div className="mb-3 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.16em] text-olive-deep">
-          <span>
+        <div className="mb-3 flex items-center justify-between gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-olive-deep">
+          <span className="shrink-0">
             Step {Math.min(step + 1, 4)} of 4
             {step === 4 ? " · Results" : ""}
           </span>
-          <span className="normal-case tracking-normal text-ink/45">
+          <span className="truncate text-right normal-case tracking-normal text-ink/45">
             {STEPS[step]}
           </span>
         </div>
