@@ -13,7 +13,12 @@ import {
 } from "./web-search";
 import type { DatePrefs } from "@/lib/types";
 
-const MODEL = "anthropic/claude-sonnet-4.6";
+/** Cheap default: Gemini 2.5 Flash via AI Gateway (~$0.30/M in, $2.50/M out). Override with BASHERT_AI_MODEL. */
+const DEFAULT_MODEL = "google/gemini-2.5-flash";
+
+function getModel() {
+  return process.env.BASHERT_AI_MODEL?.trim() || DEFAULT_MODEL;
+}
 
 export class AiPlannerNotConfiguredError extends Error {
   constructor() {
@@ -54,7 +59,7 @@ export async function generatePersonalDatePlan(
 
   // Phase 1: agent searches the web for real venues and tonight's events
   await generateText({
-    model: MODEL,
+    model: getModel(),
     tools: {
       searchWeb: tool({
         description:
@@ -88,7 +93,7 @@ export async function generatePersonalDatePlan(
 
   // Phase 2: structured plan from research + story
   const { output } = await generateText({
-    model: MODEL,
+    model: getModel(),
     output: Output.object({ schema: PersonalDatePlanSchema }),
     prompt: buildPlanPrompt(prefs, story, researchBlock),
   });
