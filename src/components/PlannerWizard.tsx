@@ -5,7 +5,10 @@ import Link from "next/link";
 import { DEFAULT_PREFS, matchDates } from "@/lib/match";
 import {
   BUDGET_OPTIONS,
+  DATE_GOAL_OPTIONS,
   DATE_NUMBER_OPTIONS,
+  EXCITEMENT_OPTIONS,
+  HOW_MET_OPTIONS,
   KOSHER_OPTIONS,
   OBSERVANCE_OPTIONS,
   PERSONALITY_OPTIONS,
@@ -15,11 +18,13 @@ import {
 } from "@/lib/options";
 import type { DatePrefs, Personality, ScoredIdea } from "@/lib/types";
 
+const FORM_STEPS = 5;
 const STEPS = [
   "Where & practice",
   "Vibe",
   "Time & budget",
   "Stage",
+  "Your situation",
   "Matches",
 ] as const;
 
@@ -55,7 +60,8 @@ export function PlannerWizard() {
   const [results, setResults] = useState<ScoredIdea[] | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const progress = ((step + 1) / STEPS.length) * 100;
+  const isResults = step === FORM_STEPS;
+  const progress = ((step + 1) / (FORM_STEPS + 1)) * 100;
 
   const togglePersonality = (p: Personality) => {
     setPrefs((prev) => {
@@ -77,16 +83,16 @@ export function PlannerWizard() {
     startTransition(() => {
       const matched = matchDates(prefs, 6);
       setResults(matched);
-      setStep(4);
+      setStep(FORM_STEPS);
     });
   };
 
   const goNext = () => {
-    if (step === 3) {
+    if (step === FORM_STEPS - 1) {
       runMatch();
       return;
     }
-    setStep((s) => Math.min(s + 1, STEPS.length - 1));
+    setStep((s) => Math.min(s + 1, FORM_STEPS));
   };
 
   return (
@@ -94,8 +100,9 @@ export function PlannerWizard() {
       <div className="mb-8">
         <div className="mb-3 flex items-center justify-between gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-olive-deep">
           <span className="shrink-0">
-            Step {Math.min(step + 1, 4)} of 4
-            {step === 4 ? " · Results" : ""}
+            {isResults
+              ? "Results"
+              : `Step ${step + 1} of ${FORM_STEPS}`}
           </span>
           <span className="truncate text-right normal-case tracking-normal text-ink/45">
             {STEPS[step]}
@@ -349,7 +356,84 @@ export function PlannerWizard() {
         </section>
       )}
 
-      {step === 4 && results && (
+      {step === 4 && (
+        <section className="animate-rise space-y-8">
+          <header>
+            <h1 className="font-display text-3xl text-ink sm:text-4xl">
+              What’s the story—and what do you want from this date?
+            </h1>
+            <p className="mt-2 text-ink/65">
+              How you met and how you’re feeling changes what actually works.
+            </p>
+          </header>
+
+          <fieldset>
+            <legend className="mb-3 text-sm font-semibold text-ink">
+              How did you meet?
+            </legend>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {HOW_MET_OPTIONS.map((opt) => (
+                <Chip
+                  key={opt.value}
+                  active={prefs.howMet === opt.value}
+                  onClick={() => setPrefs((p) => ({ ...p, howMet: opt.value }))}
+                >
+                  <span className="block">{opt.label}</span>
+                  <span className="mt-0.5 block text-xs font-normal opacity-70">
+                    {opt.hint}
+                  </span>
+                </Chip>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend className="mb-3 text-sm font-semibold text-ink">
+              How are you feeling about this date?
+            </legend>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {EXCITEMENT_OPTIONS.map((opt) => (
+                <Chip
+                  key={opt.value}
+                  active={prefs.excitement === opt.value}
+                  onClick={() =>
+                    setPrefs((p) => ({ ...p, excitement: opt.value }))
+                  }
+                >
+                  <span className="block">{opt.label}</span>
+                  <span className="mt-0.5 block text-xs font-normal opacity-70">
+                    {opt.hint}
+                  </span>
+                </Chip>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend className="mb-3 text-sm font-semibold text-ink">
+              What are you looking for in the date?
+            </legend>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {DATE_GOAL_OPTIONS.map((opt) => (
+                <Chip
+                  key={opt.value}
+                  active={prefs.dateGoal === opt.value}
+                  onClick={() =>
+                    setPrefs((p) => ({ ...p, dateGoal: opt.value }))
+                  }
+                >
+                  <span className="block">{opt.label}</span>
+                  <span className="mt-0.5 block text-xs font-normal opacity-70">
+                    {opt.hint}
+                  </span>
+                </Chip>
+              ))}
+            </div>
+          </fieldset>
+        </section>
+      )}
+
+      {isResults && results && (
         <section className="animate-rise space-y-6">
           <header>
             <h1 className="font-display text-3xl text-ink sm:text-4xl">
@@ -357,7 +441,7 @@ export function PlannerWizard() {
             </h1>
             <p className="mt-2 text-ink/65">
               {results.length > 0
-                ? `${results.length} ideas ranked for your preferences.`
+                ? `${results.length} ideas ranked for your preferences—including how you met and what you want from the night.`
                 : "No strong matches—try widening spend, time, or Shabbat filters."}
             </p>
           </header>
@@ -420,7 +504,7 @@ export function PlannerWizard() {
               type="button"
               onClick={() => {
                 setResults(null);
-                setStep(3);
+                setStep(4);
               }}
               className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-sand-bright hover:bg-ink-soft"
             >
@@ -430,7 +514,7 @@ export function PlannerWizard() {
         </section>
       )}
 
-      {step < 4 && (
+      {!isResults && (
         <div className="mt-10 flex items-center justify-between gap-3">
           {step > 0 ? (
             <button
@@ -451,7 +535,11 @@ export function PlannerWizard() {
             onClick={goNext}
             className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-sand-bright transition hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {step === 3 ? (isPending ? "Matching…" : "See matches") : "Continue"}
+            {step === FORM_STEPS - 1
+              ? isPending
+                ? "Matching…"
+                : "See matches"
+              : "Continue"}
           </button>
         </div>
       )}

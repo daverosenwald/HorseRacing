@@ -1,6 +1,9 @@
 import type {
   Budget,
+  DateGoal,
   DateNumber,
+  ExcitementLevel,
+  HowMet,
   KosherLevel,
   Observance,
   Personality,
@@ -86,4 +89,100 @@ export const SETTING_OPTIONS: { value: Setting; label: string }[] = [
   { value: "either", label: "Either" },
   { value: "indoor", label: "Indoor" },
   { value: "outdoor", label: "Outdoor" },
+];
+
+export const DATE_GOAL_OPTIONS: {
+  value: DateGoal;
+  label: string;
+  hint: string;
+}[] = [
+  {
+    value: "conversation",
+    label: "More conversation",
+    hint: "Talk is the main event",
+  },
+  {
+    value: "active",
+    label: "More active",
+    hint: "Walk, move, do something together",
+  },
+  {
+    value: "balanced",
+    label: "Balanced",
+    hint: "Mix of talking and doing",
+  },
+  {
+    value: "romantic",
+    label: "Romantic",
+    hint: "Intentional, warm, a little special",
+  },
+  {
+    value: "fun",
+    label: "Light & fun",
+    hint: "Playful, low stakes, easy laughs",
+  },
+];
+
+export const EXCITEMENT_OPTIONS: {
+  value: ExcitementLevel;
+  label: string;
+  hint: string;
+}[] = [
+  {
+    value: "nervous",
+    label: "A little nervous",
+    hint: "Keep it short, public, and easy",
+  },
+  {
+    value: "unsure",
+    label: "Not sure yet",
+    hint: "On the fence about the date",
+  },
+  {
+    value: "neutral",
+    label: "Neutral",
+    hint: "Open to whatever works",
+  },
+  {
+    value: "excited",
+    label: "Excited",
+    hint: "Looking forward to it",
+  },
+  {
+    value: "very-excited",
+    label: "Very excited",
+    hint: "Can’t wait—bring the energy",
+  },
+];
+
+export const HOW_MET_OPTIONS: {
+  value: HowMet;
+  label: string;
+  hint: string;
+}[] = [
+  {
+    value: "dating-app",
+    label: "Dating app",
+    hint: "Matched online, meeting IRL",
+  },
+  {
+    value: "shadchan",
+    label: "Shadchan / matchmaker",
+    hint: "Set up through a shidduch system",
+  },
+  {
+    value: "friends",
+    label: "Through friends",
+    hint: "Introduced by someone you trust",
+  },
+  {
+    value: "in-person",
+    label: "Already met in person",
+    hint: "Reconnected or knew them before",
+  },
+  {
+    value: "other",
+    label: "Other",
+    hint: "Work, event, community, etc.",
+  },
 ];

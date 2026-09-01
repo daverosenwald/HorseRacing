@@ -1,7 +1,13 @@
 import type { DateIdea } from "./types";
+import { DATE_CONTEXT, DEFAULT_DATE_CONTEXT } from "./dates-meta";
+
+type RawDateIdea = Omit<
+  DateIdea,
+  "dateGoals" | "activityLevel" | "excitementFit" | "metVia"
+>;
 
 /** Curated Jewish-friendly date ideas spanning observance levels and US regions. */
-export const DATE_IDEAS: DateIdea[] = [
+export const DATE_IDEAS: RawDateIdea[] = [
   {
     id: "museum-wander",
     title: "Museum wander + café debrief",
@@ -627,3 +633,10 @@ export const DATE_IDEAS: DateIdea[] = [
     spendLabel: "$–$$",
   },
 ];
+
+export function getDateIdeas(): DateIdea[] {
+  return DATE_IDEAS.map((idea) => {
+    const meta = DATE_CONTEXT[idea.id] ?? DEFAULT_DATE_CONTEXT;
+    return { ...idea, ...meta };
+  });
+}

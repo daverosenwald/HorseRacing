@@ -1,12 +1,40 @@
-import { DATE_IDEAS } from "./dates";
-import type { DatePrefs, ScoredIdea } from "./types";
+import { getDateIdeas } from "./dates";
+import type { DateGoal, DatePrefs, ExcitementLevel, HowMet, ScoredIdea } from "./types";
 
 const BUDGET_ORDER = ["free", "low", "medium", "high"] as const;
 
+const GOAL_LABELS: Record<DateGoal, string> = {
+  conversation: "Built for real conversation",
+  active: "Keeps you moving",
+  balanced: "Good mix of talk and activity",
+  romantic: "Romantic energy",
+  fun: "Light and playful",
+};
+
+const EXCITEMENT_LABELS: Record<ExcitementLevel, string> = {
+  nervous: "Low-pressure for pre-date nerves",
+  unsure: "Easy if you're on the fence",
+  neutral: "Works at any energy level",
+  excited: "Matches your excitement",
+  "very-excited": "Worthy of the hype",
+};
+
+const MET_LABELS: Record<HowMet, string> = {
+  "in-person": "Good when you've already met",
+  "dating-app": "Solid for an app first meet",
+  shadchan: "Works for a shidduch setup",
+  friends: "Natural for a friend intro",
+  other: "Fits your setup",
+};
+
 export function matchDates(prefs: DatePrefs, limit = 6): ScoredIdea[] {
   const maxBudgetIdx = BUDGET_ORDER.indexOf(prefs.budget);
+  const lowExcitement =
+    prefs.excitement === "nervous" || prefs.excitement === "unsure";
+  const highExcitement =
+    prefs.excitement === "excited" || prefs.excitement === "very-excited";
 
-  const scored = DATE_IDEAS.map((idea) => {
+  const scored = getDateIdeas().map((idea) => {
     let score = 0;
     const matchReasons: string[] = [];
 
@@ -53,7 +81,6 @@ export function matchDates(prefs: DatePrefs, limit = 6): ScoredIdea[] {
       score += 16;
       matchReasons.push("Matches your kosher needs");
     } else {
-      // Glatt/kosher users shouldn't get flexible-only ideas
       const strict =
         prefs.kosher === "kosher" || prefs.kosher === "glatt";
       if (strict && !idea.kosher.includes("kosher") && !idea.kosher.includes("glatt")) {
@@ -73,7 +100,7 @@ export function matchDates(prefs: DatePrefs, limit = 6): ScoredIdea[] {
       score -= 8;
     }
 
-    // Budget: idea must be at or under preferred spend
+    // Budget
     const ideaMax = Math.max(
       ...idea.budgets.map((b) => BUDGET_ORDER.indexOf(b)),
     );
@@ -110,6 +137,61 @@ export function matchDates(prefs: DatePrefs, limit = 6): ScoredIdea[] {
       score -= 12;
     }
 
+    // Date goal
+    if (idea.dateGoals.includes(prefs.dateGoal)) {
+      score += 15;
+      matchReasons.push(GOAL_LABELS[prefs.dateGoal]);
+    } else {
+      score -= 8;
+    }
+    if (prefs.dateGoal === "conversation" && idea.activityLevel === "low") {
+      score += 8;
+    }
+    if (prefs.dateGoal === "active" && idea.activityLevel !== "low") {
+      score += 10;
+    }
+    if (prefs.dateGoal === "conversation" && idea.activityLevel === "high") {
+      score -= 6;
+    }
+    if (prefs.dateGoal === "romantic" && idea.dateGoals.includes("romantic")) {
+      score += 6;
+    }
+
+    // Excitement level
+    if (idea.excitementFit.includes(prefs.excitement)) {
+      score += 14;
+      matchReasons.push(EXCITEMENT_LABELS[prefs.excitement]);
+    } else {
+      score -= 14;
+    }
+    if (lowExcitement) {
+      if (idea.publicFriendly) score += 8;
+      if (idea.times.includes("coffee")) score += 6;
+      if (!idea.publicFriendly) score -= 18;
+      if (idea.activityLevel === "high") score -= 5;
+    }
+    if (highExcitement) {
+      if (idea.dateGoals.includes("romantic")) score += 5;
+      if (idea.activityLevel === "high") score += 4;
+    }
+
+    // How you met
+    if (idea.metVia.includes(prefs.howMet)) {
+      score += 16;
+      matchReasons.push(MET_LABELS[prefs.howMet]);
+    } else {
+      score -= 10;
+    }
+    if (prefs.howMet === "shadchan" && idea.publicFriendly) {
+      score += 8;
+    }
+    if (prefs.howMet === "dating-app" && !idea.publicFriendly) {
+      score -= 12;
+    }
+    if (prefs.howMet === "in-person" && idea.dateGoals.includes("romantic")) {
+      score += 4;
+    }
+
     if (prefs.shabbatFriendly && idea.shabbatFriendly) {
       score += 10;
       matchReasons.push("Shabbat-friendly");
@@ -118,7 +200,11 @@ export function matchDates(prefs: DatePrefs, limit = 6): ScoredIdea[] {
       score += 6;
     }
 
-    return { ...idea, score, matchReasons: [...new Set(matchReasons)].slice(0, 4) };
+    return {
+      ...idea,
+      score,
+      matchReasons: [...new Set(matchReasons)].slice(0, 5),
+    };
   }).filter((x): x is ScoredIdea => x !== null && x.score > 0);
 
   return scored.sort((a, b) => b.score - a.score).slice(0, limit);
@@ -135,4 +221,7 @@ export const DEFAULT_PREFS: DatePrefs = {
   setting: "either",
   publicSetting: true,
   shabbatFriendly: false,
+  dateGoal: "balanced",
+  excitement: "neutral",
+  howMet: "dating-app",
 };

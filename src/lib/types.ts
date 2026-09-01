@@ -54,6 +54,32 @@ export type Region =
   | "seattle"
   | "other";
 
+/** What you want the date to accomplish. */
+export type DateGoal =
+  | "conversation"
+  | "active"
+  | "balanced"
+  | "romantic"
+  | "fun";
+
+/** How you're feeling heading into the date. */
+export type ExcitementLevel =
+  | "nervous"
+  | "unsure"
+  | "neutral"
+  | "excited"
+  | "very-excited";
+
+/** How you know each other / got set up. */
+export type HowMet =
+  | "in-person"
+  | "dating-app"
+  | "shadchan"
+  | "friends"
+  | "other";
+
+export type ActivityLevel = "low" | "medium" | "high";
+
 export type DatePrefs = {
   region: Region;
   observance: Observance;
@@ -65,6 +91,9 @@ export type DatePrefs = {
   setting: Setting;
   publicSetting: boolean;
   shabbatFriendly: boolean;
+  dateGoal: DateGoal;
+  excitement: ExcitementLevel;
+  howMet: HowMet;
 };
 
 export type DateIdea = {
@@ -85,6 +114,10 @@ export type DateIdea = {
   shabbatFriendly: boolean;
   durationLabel: string;
   spendLabel: string;
+  dateGoals: DateGoal[];
+  activityLevel: ActivityLevel;
+  excitementFit: ExcitementLevel[];
+  metVia: HowMet[];
 };
 
 export type ScoredIdea = DateIdea & {
