@@ -212,6 +212,7 @@ export function matchDates(prefs: DatePrefs, limit = 6): ScoredIdea[] {
 
 export const DEFAULT_PREFS: DatePrefs = {
   region: "anywhere",
+  cityDetail: "",
   observance: "traditional",
   kosher: "kosher-style",
   personalities: ["cozy"],
@@ -224,4 +225,5 @@ export const DEFAULT_PREFS: DatePrefs = {
   dateGoal: "balanced",
   excitement: "neutral",
   howMet: "dating-app",
+  story: "",
 };

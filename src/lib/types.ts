@@ -82,6 +82,7 @@ export type ActivityLevel = "low" | "medium" | "high";
 
 export type DatePrefs = {
   region: Region;
+  cityDetail: string;
   observance: Observance;
   kosher: KosherLevel;
   personalities: Personality[];
@@ -94,6 +95,7 @@ export type DatePrefs = {
   dateGoal: DateGoal;
   excitement: ExcitementLevel;
   howMet: HowMet;
+  story: string;
 };
 
 export type DateIdea = {

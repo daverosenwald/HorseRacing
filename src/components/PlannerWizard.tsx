@@ -1,7 +1,9 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
+import { AiPlanResults } from "@/components/AiPlanResults";
+import type { PersonalDatePlan } from "@/lib/ai/plan-schema";
 import { DEFAULT_PREFS, matchDates } from "@/lib/match";
 import {
   BUDGET_OPTIONS,
@@ -27,6 +29,8 @@ const STEPS = [
   "Your situation",
   "Matches",
 ] as const;
+
+const STORY_PLACEHOLDER = `Example: I'm in Philadelphia for a first date. I flew in from Florida and I'm only here four days—I really want to get to know her and keep it fun. There's some tension because I traveled for this, so I want something that relaxes the mood, gives us space to talk, and isn't generic.`;
 
 function Chip({
   active,
@@ -58,10 +62,21 @@ export function PlannerWizard() {
   const [step, setStep] = useState(0);
   const [prefs, setPrefs] = useState<DatePrefs>(DEFAULT_PREFS);
   const [results, setResults] = useState<ScoredIdea[] | null>(null);
+  const [aiPlan, setAiPlan] = useState<PersonalDatePlan | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiConfigured, setAiConfigured] = useState<boolean | null>(null);
+  const [isPlanning, setIsPlanning] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const isResults = step === FORM_STEPS;
   const progress = ((step + 1) / (FORM_STEPS + 1)) * 100;
+
+  useEffect(() => {
+    fetch("/api/plan")
+      .then((r) => r.json())
+      .then((d: { configured?: boolean }) => setAiConfigured(d.configured ?? false))
+      .catch(() => setAiConfigured(false));
+  }, []);
 
   const togglePersonality = (p: Personality) => {
     setPrefs((prev) => {
@@ -80,11 +95,50 @@ export function PlannerWizard() {
   }, [step, prefs.personalities.length]);
 
   const runMatch = () => {
+    setIsPlanning(true);
+    setAiError(null);
+    setAiPlan(null);
+
     startTransition(() => {
       const matched = matchDates(prefs, 6);
       setResults(matched);
       setStep(FORM_STEPS);
     });
+
+    const shouldRunAi =
+      aiConfigured !== false &&
+      (prefs.story.trim().length > 0 || prefs.cityDetail.trim().length > 0);
+
+    if (!shouldRunAi) {
+      setIsPlanning(false);
+      return;
+    }
+
+    void (async () => {
+      try {
+        const res = await fetch("/api/plan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prefs, story: prefs.story }),
+        });
+        const data = (await res.json()) as {
+          plan?: PersonalDatePlan;
+          error?: string;
+          configured?: boolean;
+        };
+
+        if (!res.ok) {
+          setAiError(data.error ?? "AI planner unavailable");
+          if (data.configured === false) setAiConfigured(false);
+          return;
+        }
+        if (data.plan) setAiPlan(data.plan);
+      } catch {
+        setAiError("Could not reach the AI planner. Showing catalog matches.");
+      } finally {
+        setIsPlanning(false);
+      }
+    })();
   };
 
   const goNext = () => {
@@ -100,9 +154,7 @@ export function PlannerWizard() {
       <div className="mb-8">
         <div className="mb-3 flex items-center justify-between gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-olive-deep">
           <span className="shrink-0">
-            {isResults
-              ? "Results"
-              : `Step ${step + 1} of ${FORM_STEPS}`}
+            {isResults ? "Results" : `Step ${step + 1} of ${FORM_STEPS}`}
           </span>
           <span className="truncate text-right normal-case tracking-normal text-ink/45">
             {STEPS[step]}
@@ -141,6 +193,28 @@ export function PlannerWizard() {
               ))}
             </div>
           </fieldset>
+
+          <div>
+            <label
+              htmlFor="city-detail"
+              className="mb-2 block text-sm font-semibold text-ink"
+            >
+              Specific city or neighborhood
+            </label>
+            <input
+              id="city-detail"
+              type="text"
+              value={prefs.cityDetail}
+              onChange={(e) =>
+                setPrefs((p) => ({ ...p, cityDetail: e.target.value }))
+              }
+              placeholder="e.g. Philadelphia, Rittenhouse · Miami Beach · Brooklyn"
+              className="w-full rounded-xl border border-ink/15 bg-sand-bright px-4 py-3 text-sm text-ink placeholder:text-ink/40"
+            />
+            <p className="mt-1.5 text-xs text-ink/55">
+              Powers AI research for real venues, addresses, and what’s on tonight.
+            </p>
+          </div>
 
           <fieldset>
             <legend className="mb-3 text-sm font-semibold text-ink">
@@ -363,7 +437,8 @@ export function PlannerWizard() {
               What’s the story—and what do you want from this date?
             </h1>
             <p className="mt-2 text-ink/65">
-              How you met and how you’re feeling changes what actually works.
+              The more context you share, the more specific the AI plan—real
+              venues, tonight’s events, and prompts that fit your tension level.
             </p>
           </header>
 
@@ -430,70 +505,113 @@ export function PlannerWizard() {
               ))}
             </div>
           </fieldset>
+
+          <div>
+            <label
+              htmlFor="story"
+              className="mb-2 block text-sm font-semibold text-ink"
+            >
+              Tell us your story{" "}
+              <span className="font-normal text-ink/50">(for AI planning)</span>
+            </label>
+            <textarea
+              id="story"
+              rows={6}
+              value={prefs.story}
+              onChange={(e) =>
+                setPrefs((p) => ({ ...p, story: e.target.value }))
+              }
+              placeholder={STORY_PLACEHOLDER}
+              className="w-full resize-y rounded-xl border border-ink/15 bg-sand-bright px-4 py-3 text-sm leading-relaxed text-ink placeholder:text-ink/40"
+            />
+            {aiConfigured === false && (
+              <p className="mt-2 text-xs text-ink/55">
+                AI planner needs <code className="text-ink/70">AI_GATEWAY_API_KEY</code>{" "}
+                — you’ll still get catalog matches.
+              </p>
+            )}
+          </div>
         </section>
       )}
 
       {isResults && results && (
-        <section className="animate-rise space-y-6">
+        <section className="animate-rise space-y-8">
           <header>
             <h1 className="font-display text-3xl text-ink sm:text-4xl">
-              Your matched dates
+              Your date plan
             </h1>
             <p className="mt-2 text-ink/65">
-              {results.length > 0
-                ? `${results.length} ideas ranked for your preferences—including how you met and what you want from the night.`
-                : "No strong matches—try widening spend, time, or Shabbat filters."}
+              {isPlanning && prefs.story.trim() && !aiPlan
+                ? "Building your AI plan from tonight’s local research…"
+                : aiPlan
+                  ? "Hyper-specific plan plus backup catalog ideas."
+                  : `${results.length} catalog ideas ranked for your preferences.`}
             </p>
           </header>
 
-          <ul className="space-y-4">
-            {results.map((idea, i) => (
-              <li
-                key={idea.id}
-                className="result-card rounded-2xl border border-ink/10 bg-sand-bright p-5 sm:p-6"
-                style={{ animationDelay: `${i * 0.06}s` }}
-              >
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 className="font-display text-xl text-ink sm:text-2xl">
-                    {idea.title}
-                  </h2>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-olive-deep">
-                    {idea.durationLabel} · {idea.spendLabel}
-                  </p>
-                </div>
-                <p className="mt-2 text-sm leading-relaxed text-ink/75">
-                  {idea.summary}
-                </p>
-                <p className="mt-3 text-sm text-ink/90">
-                  <span className="font-semibold">Why it fits: </span>
-                  {idea.whyItWorks}
-                </p>
-                {idea.matchReasons.length > 0 && (
-                  <ul className="mt-3 flex flex-wrap gap-2">
-                    {idea.matchReasons.map((reason) => (
-                      <li
-                        key={reason}
-                        className="rounded-full bg-olive/15 px-3 py-1 text-xs font-medium text-olive-deep"
-                      >
-                        {reason}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <ul className="mt-4 space-y-1 border-t border-ink/8 pt-3 text-sm text-ink/65">
-                  {idea.tips.map((tip) => (
-                    <li key={tip}>· {tip}</li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
+          {isPlanning && prefs.story.trim() && !aiPlan && (
+            <div className="rounded-2xl border border-honey/25 bg-honey/10 px-5 py-4 text-sm text-ink/75">
+              Searching for venues, tonight’s events, and building conversation
+              prompts…
+            </div>
+          )}
+
+          {aiError && (
+            <div className="rounded-xl border border-ink/15 bg-ink/5 px-4 py-3 text-sm text-ink/70">
+              {aiError}
+            </div>
+          )}
+
+          {aiPlan && <AiPlanResults plan={aiPlan} />}
+
+          {results.length > 0 && (
+            <div className="space-y-4">
+              <h2 className="font-display text-xl text-ink">
+                {aiPlan ? "Also from our catalog" : "Matched ideas"}
+              </h2>
+              <ul className="space-y-4">
+                {results.map((idea, i) => (
+                  <li
+                    key={idea.id}
+                    className="result-card rounded-2xl border border-ink/10 bg-sand-bright p-5 sm:p-6"
+                    style={{ animationDelay: `${i * 0.06}s` }}
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h3 className="font-display text-xl text-ink sm:text-2xl">
+                        {idea.title}
+                      </h3>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-olive-deep">
+                        {idea.durationLabel} · {idea.spendLabel}
+                      </p>
+                    </div>
+                    <p className="mt-2 text-sm leading-relaxed text-ink/75">
+                      {idea.summary}
+                    </p>
+                    {idea.matchReasons.length > 0 && (
+                      <ul className="mt-3 flex flex-wrap gap-2">
+                        {idea.matchReasons.map((reason) => (
+                          <li
+                            key={reason}
+                            className="rounded-full bg-olive/15 px-3 py-1 text-xs font-medium text-olive-deep"
+                          >
+                            {reason}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-3 pt-2">
             <button
               type="button"
               onClick={() => {
                 setResults(null);
+                setAiPlan(null);
+                setAiError(null);
                 setStep(0);
               }}
               className="rounded-full border border-ink/20 px-5 py-2.5 text-sm font-semibold text-ink hover:bg-sand"
@@ -504,6 +622,8 @@ export function PlannerWizard() {
               type="button"
               onClick={() => {
                 setResults(null);
+                setAiPlan(null);
+                setAiError(null);
                 setStep(4);
               }}
               className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-sand-bright hover:bg-ink-soft"
@@ -531,14 +651,14 @@ export function PlannerWizard() {
           )}
           <button
             type="button"
-            disabled={!canNext || isPending}
+            disabled={!canNext || isPending || isPlanning}
             onClick={goNext}
             className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-sand-bright transition hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-40"
           >
             {step === FORM_STEPS - 1
-              ? isPending
-                ? "Matching…"
-                : "See matches"
+              ? isPending || isPlanning
+                ? "Planning…"
+                : "See my plan"
               : "Continue"}
           </button>
         </div>

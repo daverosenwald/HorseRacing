@@ -56,10 +56,12 @@ export default function Home() {
           <h2 className="mt-3 max-w-xl font-display text-3xl text-ink sm:text-4xl">
             Tell us the shape of the evening. We match the night.
           </h2>
-          <p className="mt-4 max-w-lg text-ink/70">
-            Bashert weighs the details that actually matter for Jewish dating—not
-            just “fun ideas,” but ideas that fit practice, pace, and chemistry.
-          </p>
+            <p className="mt-4 max-w-lg text-ink/70">
+              Bashert weighs the details that actually matter for Jewish dating—not
+              just “fun ideas,” but ideas that fit practice, pace, and chemistry.
+              Share your story and get AI plans with real venues, tonight’s events,
+              and conversation prompts.
+            </p>
 
           <ol className="mt-14 grid gap-10 sm:grid-cols-3">
             {[
@@ -75,8 +77,8 @@ export default function Home() {
               },
               {
                 n: "03",
-                title: "Get matched ideas",
-                body: "A short list of tailored plans with why they fit, practical tips, spend, and duration.",
+                title: "Get a plan for tonight",
+                body: "AI researches your city for real venues and events, then mixes in conversation prompts and mood tips—not generic “game night” ideas.",
               },
             ].map((step) => (
               <li key={step.n}>
