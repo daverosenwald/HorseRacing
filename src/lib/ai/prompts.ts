@@ -35,11 +35,11 @@ export function buildSearchQueries(
   }).format(new Date());
 
   const kosher =
-    prefs.kosher === "kosher" || prefs.kosher === "glatt"
-      ? "kosher restaurant"
-      : prefs.kosher === "kosher-style"
-        ? "kosher style cafe"
-        : "";
+    prefs.kosher === "chalav-yisrael" || prefs.kosher === "mehadrin"
+      ? "chalav yisrael mehadrin kosher restaurant"
+      : prefs.kosher === "glatt"
+        ? "glatt kosher restaurant cafe"
+        : "kosher restaurant cafe";
 
   const queries = [
     `${city} date spots ${kosher} ${day} evening events`,
@@ -66,8 +66,8 @@ export function buildSearchQueries(
 export function buildPrefsSummary(prefs: DatePrefs): string {
   return [
     `City/area: ${resolveCityName(prefs)}`,
-    `Religious level: ${label(OBSERVANCE_OPTIONS, prefs.observance)}`,
-    `Kosher: ${label(KOSHER_OPTIONS, prefs.kosher)}`,
+    `Hashkafa: ${label(OBSERVANCE_OPTIONS, prefs.observance)}`,
+    `Kashrus: ${label(KOSHER_OPTIONS, prefs.kosher)}`,
     `Personalities: ${prefs.personalities.map((p) => label(PERSONALITY_OPTIONS, p)).join(", ")}`,
     `Time: ${label(TIME_OPTIONS, prefs.time)}`,
     `Spend: ${label(BUDGET_OPTIONS, prefs.budget)}`,
@@ -94,7 +94,7 @@ export function buildPlanPrompt(
     timeZone: "America/New_York",
   }).format(new Date());
 
-  return `You are Bashert, an expert Jewish date planner. Create a hyper-specific, tonight-aware date plan—not generic advice.
+  return `You are Bashert, an expert date planner for the Orthodox and frum Jewish community (Modern Orthodox through Yeshivish, Chabad, and Hasidic). Create a hyper-specific, tonight-aware date plan—not generic advice.
 
 TODAY: ${today}
 
@@ -109,14 +109,15 @@ ${research}
 
 RULES:
 1. Be SPECIFIC: real venue names, neighborhoods, cross-streets, and what is happening TONIGHT or this week—not "try a game café."
-2. If research mentions trivia, happy hour, live music, or events—use them as the "tonightHook."
-3. Address emotional context (e.g. flew in from another state, high stakes, first date nerves)—recommend plans that relax tension and create natural conversation.
-4. Include conversation prompts that are creative and Jewish-culture-aware when relevant, not interview questions.
-5. "spaceTips" should help them not over-perform or crowd the other person.
-6. Respect kosher level and public-setting needs strictly.
+2. If research mentions trivia, happy hour, live music, or events—use them as the "tonightHook" only when they fit the hashkafa (e.g. skip mixed bar scenes for more yeshivish / Hasidic).
+3. Address emotional context (e.g. flew in from another state, high stakes, first shidduch date nerves)—recommend plans that relax tension and create natural conversation.
+4. Include conversation prompts that are creative and appropriate for frum dating—not interview/shidduch résumé questions.
+5. "spaceTips" should help them not over-perform or crowd the other person; respect shomer negiah and public settings when requested.
+6. Respect kashrus level and public-setting needs strictly. Prefer places with a clear hechsher.
 7. If you cannot verify a specific promotion or event, say so in researchNote and suggest how to confirm (call, check Instagram, etc.).
 8. Do NOT invent fake venue names—prefer venues from research; if research is thin, name well-known real places in that city and note verification needed.
-9. Primary plan = best fit. Backup = different vibe, same city, also specific.`;
+9. Primary plan = best fit. Backup = different vibe, same city, also specific.
+10. Match the energy to hashkafa: Yeshivish / Hasidic leans quieter, more private-public (hotel lobby, kosher café); MO can be a bit more open.`;
 }
 
 export function buildResearchPrompt(
@@ -124,14 +125,15 @@ export function buildResearchPrompt(
   story: string,
 ): string {
   const city = resolveCityName(prefs);
-  return `Research date venues and tonight's happenings in ${city} for a Jewish couple.
+  const hashkafa = label(OBSERVANCE_OPTIONS, prefs.observance);
+  return `Research date venues and tonight's happenings in ${city} for an Orthodox / frum couple (${hashkafa}).
 
-User story: ${story.slice(0, 600) || "First date, wants to connect and have fun."}
+User story: ${story.slice(0, 600) || "First shidduch date, wants to connect and have fun."}
 
 Use the searchWeb tool multiple times with different queries to find:
-- Specific bars, cafés, restaurants, or venues with addresses/neighborhoods
-- Events happening tonight (trivia, happy hour, live music, specials)
-- Kosher or kosher-friendly options if relevant (${prefs.kosher})
+- Specific kosher cafés, restaurants, hotel lobbies, or venues with addresses/neighborhoods
+- Events happening tonight that fit a frum date (avoid mixed nightlife when hashkafa is more yeshivish/Hasidic)
+- Places with a hechsher matching: ${prefs.kosher}
 
 Search at least 3 different queries before finishing. Summarize the best specific findings.`;
 }

@@ -34,19 +34,53 @@ export const OBSERVANCE_OPTIONS: {
   label: string;
   hint: string;
 }[] = [
-  { value: "secular", label: "Secular / cultural", hint: "Jewish identity, flexible practice" },
-  { value: "traditional", label: "Traditional", hint: "Holidays matter; mixed practice" },
-  { value: "conservative", label: "Conservative", hint: "Egalitarian shul, kosher-aware" },
-  { value: "modern-orthodox", label: "Modern Orthodox", hint: "Halacha + contemporary life" },
-  { value: "orthodox", label: "Orthodox", hint: "Shomer Shabbat / shomer negiah aware" },
-  { value: "chabad", label: "Chabad / Hasidic-leaning", hint: "Warm observance, community-centered" },
+  {
+    value: "modern-orthodox-open",
+    label: "Modern Orthodox — open",
+    hint: "SS & SK solid; comfortable in Jewish and secular spaces",
+  },
+  {
+    value: "modern-orthodox",
+    label: "Modern Orthodox — classic",
+    hint: "Halacha + college/career; middle-of-the-road MO",
+  },
+  {
+    value: "yu-machmir",
+    label: "YU Machmir",
+    hint: "YU-type, more careful on halacha, hashkafa & lifestyle",
+  },
+  {
+    value: "modern-yeshivish",
+    label: "Modern Yeshivish",
+    hint: "Yeshivish look & feel, a bit more flexible in practice",
+  },
+  {
+    value: "yeshivish-working",
+    label: "Yeshivish — working",
+    hint: "Torah-focused working; minyan & daily learning matter",
+  },
+  {
+    value: "yeshivish-learning",
+    label: "Yeshivish — learning",
+    hint: "Full-time learning / kollel / learner-earner track",
+  },
+  {
+    value: "chabad",
+    label: "Chabad",
+    hint: "Lubavitch hashkafa; warm, outreach-minded, shomer",
+  },
+  {
+    value: "hasidic",
+    label: "Hasidic / Chassidish",
+    hint: "Chassidish community standards & lifestyle",
+  },
 ];
 
-export const KOSHER_OPTIONS: { value: KosherLevel; label: string }[] = [
-  { value: "flexible", label: "Flexible" },
-  { value: "kosher-style", label: "Kosher-style" },
-  { value: "kosher", label: "Kosher" },
-  { value: "glatt", label: "Glatt / strict" },
+export const KOSHER_OPTIONS: { value: KosherLevel; label: string; hint: string }[] = [
+  { value: "kosher", label: "Kosher", hint: "Reliable hechsher" },
+  { value: "glatt", label: "Glatt", hint: "Glatt meat when relevant" },
+  { value: "mehadrin", label: "Mehadrin", hint: "Higher standard hechsher" },
+  { value: "chalav-yisrael", label: "Chalav Yisrael", hint: "CY dairy + careful kashrus" },
 ];
 
 export const PERSONALITY_OPTIONS: { value: Personality; label: string }[] = [

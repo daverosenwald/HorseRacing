@@ -15,9 +15,9 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "Bashert — Jewish date planning across America",
+  title: "Bashert — Frum date planning across America",
   description:
-    "Plan meaningful dates tailored to observance, personality, time, budget, and where you are in the story.",
+    "Plan meaningful shidduch dates tailored to hashkafa, personality, time, budget, and where you are in the story.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

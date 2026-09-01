@@ -14,11 +14,12 @@ export default function Home() {
               Bashert
             </p>
             <h1 className="animate-rise-delay-1 mt-6 max-w-xl font-display text-3xl font-medium leading-tight text-sand-bright sm:text-4xl md:text-[2.75rem]">
-              Date ideas shaped by who you are—and how you practice.
+              Date ideas shaped by who you are—and where you hold.
             </h1>
             <p className="animate-rise-delay-2 mt-5 max-w-md text-base leading-relaxed text-sand/80 sm:text-lg">
-              From first coffees to Shabbat walks, plan nights that fit observance,
-              personality, time, and spend—anywhere in the country.
+              From first coffees to Shabbat walks, plan nights that fit hashkafa,
+              personality, time, and spend—for the Orthodox and frum community
+              across America.
             </p>
             <div className="animate-rise-delay-3 mt-9 flex flex-wrap items-center gap-4">
               <Link
@@ -103,26 +104,26 @@ export default function Home() {
       <section className="bg-ink px-5 py-20 text-sand-bright sm:px-8 sm:py-24">
         <div className="mx-auto max-w-6xl">
           <h2 className="max-w-2xl font-display text-3xl sm:text-4xl">
-            Built for the full spectrum—from cultural Jews to shomer Shabbat.
+            Built for frum dating—from Modern Orthodox to Hasidic.
           </h2>
           <p className="mt-4 max-w-xl text-sand/70">
-            Filters for observance, kosher level, public settings, and Shabbat so
-            you can plan with confidence whether you’re in Brooklyn, Boca, or
-            Boulder.
+            Hashkafa filters that actually match how people talk in the community:
+            YU Machmir, Modern Yeshivish, working vs learning, Chabad, and more—
+            plus kashrus, public settings, and Shabbat.
           </p>
           <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-sm text-mist">
             {[
-              "Religious level",
+              "Hashkafa",
+              "Working vs learning",
+              "Kashrus",
               "Personality",
               "Time window",
               "Spend",
               "Date number",
-              "Kosher needs",
-              "City / region",
+              "City / neighborhood",
               "How you met",
               "Date excitement",
               "Conversation vs. active",
-              "Indoor or outdoor",
               "Public setting",
               "Shabbat-friendly",
             ].map((item) => (
@@ -139,7 +140,7 @@ export default function Home() {
         <div className="mx-auto flex max-w-6xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p className="font-display text-lg text-ink">Bashert</p>
           <p className="text-sm text-ink/55">
-            Jewish date planning for wherever you are in the country.
+            Date planning for the Orthodox / frum community across America.
           </p>
         </div>
       </footer>

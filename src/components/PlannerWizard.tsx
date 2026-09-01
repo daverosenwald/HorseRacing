@@ -22,7 +22,7 @@ import type { DatePrefs, Personality, ScoredIdea } from "@/lib/types";
 
 const FORM_STEPS = 5;
 const STEPS = [
-  "Where & practice",
+  "Where & hashkafa",
   "Vibe",
   "Time & budget",
   "Stage",
@@ -172,10 +172,11 @@ export function PlannerWizard() {
         <section className="animate-rise space-y-8">
           <header>
             <h1 className="font-display text-3xl text-ink sm:text-4xl">
-              Where are you, and how do you practice?
+              Where are you, and where do you hold?
             </h1>
             <p className="mt-2 text-ink/65">
-              We’ll keep suggestions aligned with your community and kashrut.
+              Built for the Orthodox / frum community—from Modern Orthodox through
+              Yeshivish, Chabad, and Hasidic.
             </p>
           </header>
 
@@ -208,7 +209,7 @@ export function PlannerWizard() {
               onChange={(e) =>
                 setPrefs((p) => ({ ...p, cityDetail: e.target.value }))
               }
-              placeholder="e.g. Philadelphia, Rittenhouse · Miami Beach · Brooklyn"
+              placeholder="e.g. Lakewood · Five Towns · Borough Park · Teaneck"
               className="w-full rounded-xl border border-ink/15 bg-sand-bright px-4 py-3 text-sm text-ink placeholder:text-ink/40"
             />
             <p className="mt-1.5 text-xs text-ink/55">
@@ -218,7 +219,7 @@ export function PlannerWizard() {
 
           <fieldset>
             <legend className="mb-3 text-sm font-semibold text-ink">
-              Religious level
+              Hashkafa
             </legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {OBSERVANCE_OPTIONS.map((opt) => (
@@ -240,7 +241,7 @@ export function PlannerWizard() {
 
           <fieldset>
             <legend className="mb-3 text-sm font-semibold text-ink">
-              Kosher needs
+              Kashrus
             </legend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {KOSHER_OPTIONS.map((opt) => (
@@ -249,7 +250,10 @@ export function PlannerWizard() {
                   active={prefs.kosher === opt.value}
                   onClick={() => setPrefs((p) => ({ ...p, kosher: opt.value }))}
                 >
-                  {opt.label}
+                  <span className="block">{opt.label}</span>
+                  <span className="mt-0.5 block text-xs font-normal opacity-70">
+                    {opt.hint}
+                  </span>
                 </Chip>
               ))}
             </div>
@@ -316,8 +320,8 @@ export function PlannerWizard() {
                   Keep it public
                 </span>
                 <span className="text-xs text-ink/60">
-                  Prefer cafés, parks, and community spaces—helpful for early or
-                  Orthodox dating.
+                  Prefer cafés, hotel lobbies, and community spaces—standard for
+                  shidduch dating and shomer negiah.
                 </span>
               </span>
             </label>

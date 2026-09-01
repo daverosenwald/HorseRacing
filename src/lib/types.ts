@@ -1,16 +1,18 @@
 export type Observance =
-  | "secular"
-  | "traditional"
-  | "conservative"
+  | "modern-orthodox-open"
   | "modern-orthodox"
-  | "orthodox"
-  | "chabad";
+  | "yu-machmir"
+  | "modern-yeshivish"
+  | "yeshivish-working"
+  | "yeshivish-learning"
+  | "chabad"
+  | "hasidic";
 
 export type KosherLevel =
-  | "flexible"
-  | "kosher-style"
   | "kosher"
-  | "glatt";
+  | "glatt"
+  | "mehadrin"
+  | "chalav-yisrael";
 
 export type Personality =
   | "adventurous"
@@ -126,3 +128,42 @@ export type ScoredIdea = DateIdea & {
   score: number;
   matchReasons: string[];
 };
+
+/** All hashkafos supported by Bashert (Modern Orthodox → Hasidic). */
+export const ALL_OBSERVANCES: Observance[] = [
+  "modern-orthodox-open",
+  "modern-orthodox",
+  "yu-machmir",
+  "modern-yeshivish",
+  "yeshivish-working",
+  "yeshivish-learning",
+  "chabad",
+  "hasidic",
+];
+
+/** More open / MO side of the spectrum. */
+export const MO_SPECTRUM: Observance[] = [
+  "modern-orthodox-open",
+  "modern-orthodox",
+  "yu-machmir",
+];
+
+/** Yeshivish-leaning and to the right. */
+export const YESHIVISH_UP: Observance[] = [
+  "yu-machmir",
+  "modern-yeshivish",
+  "yeshivish-working",
+  "yeshivish-learning",
+  "chabad",
+  "hasidic",
+];
+
+/** Working / professional frum (not full-time learning only). */
+export const WORKING_FRUM: Observance[] = [
+  "modern-orthodox-open",
+  "modern-orthodox",
+  "yu-machmir",
+  "modern-yeshivish",
+  "yeshivish-working",
+  "chabad",
+];

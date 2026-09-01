@@ -71,22 +71,25 @@ export function matchDates(prefs: DatePrefs, limit = 6): ScoredIdea[] {
     // Observance
     if (idea.observances.includes(prefs.observance)) {
       score += 18;
-      matchReasons.push("Fits your religious level");
+      matchReasons.push("Fits your hashkafa");
     } else {
       score -= 25;
     }
 
-    // Kosher
+    // Kosher — prefer exact match; never suggest looser than requested
+    const KOSHER_ORDER = ["kosher", "glatt", "mehadrin", "chalav-yisrael"] as const;
+    const prefKosherIdx = KOSHER_ORDER.indexOf(prefs.kosher);
+    const ideaMaxKosher = Math.max(
+      ...idea.kosher.map((k) => KOSHER_ORDER.indexOf(k)),
+    );
     if (idea.kosher.includes(prefs.kosher)) {
       score += 16;
       matchReasons.push("Matches your kosher needs");
+    } else if (ideaMaxKosher >= prefKosherIdx) {
+      score += 8;
+      matchReasons.push("Meets your kosher standard");
     } else {
-      const strict =
-        prefs.kosher === "kosher" || prefs.kosher === "glatt";
-      if (strict && !idea.kosher.includes("kosher") && !idea.kosher.includes("glatt")) {
-        return null;
-      }
-      score -= 10;
+      return null;
     }
 
     // Personality overlap
@@ -213,8 +216,8 @@ export function matchDates(prefs: DatePrefs, limit = 6): ScoredIdea[] {
 export const DEFAULT_PREFS: DatePrefs = {
   region: "anywhere",
   cityDetail: "",
-  observance: "traditional",
-  kosher: "kosher-style",
+  observance: "yu-machmir",
+  kosher: "glatt",
   personalities: ["cozy"],
   budget: "medium",
   time: "evening",
@@ -224,6 +227,6 @@ export const DEFAULT_PREFS: DatePrefs = {
   shabbatFriendly: false,
   dateGoal: "balanced",
   excitement: "neutral",
-  howMet: "dating-app",
+  howMet: "shadchan",
   story: "",
 };
